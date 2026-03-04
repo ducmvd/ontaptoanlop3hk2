@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>CHIENMV - MAI VĂN ĐỨC DUY - LỚP 3/5</title>
+
+<style>
+body{font-family:Segoe UI;margin:0;background:linear-gradient(135deg,#4e73df,#1cc88a);color:white}
+.container{max-width:1100px;margin:auto;padding:20px}
+.card{background:white;color:#333;padding:20px;border-radius:15px;margin-bottom:20px}
+button{padding:8px 14px;border:none;border-radius:8px;margin:5px;cursor:pointer;background:#4e73df;color:white}
+button:hover{opacity:0.8}
+input{width:100px;padding:5px}
+.wrong{background:#ffd6d6}
+h2{text-align:center}
+.gold{color:gold;font-size:26px}
+</style>
+</head>
+<body>
+
+<div class="container">
+
+<h2>🧠 CHIENMV - MAI VĂN ĐỨC DUY - LỚP 3/5</h2>
+
+<!-- MENU -->
+<div id="menu" class="card">
+<h3>1️⃣ Nhóm Số & Phép Tính</h3>
+<button onclick="startExam('so')">Số đến 100.000</button>
+<button onclick="startExam('congtru')">Cộng – Trừ</button>
+<button onclick="startExam('nhanchia')">Nhân – Chia</button>
+<button onclick="startExam('bieuthuc')">Biểu thức</button>
+
+<h3>2️⃣ Hình học & Đo lường</h3>
+<button onclick="startExam('hinh')">Chu vi – Diện tích</button>
+<button onclick="startExam('tron')">Hình tròn</button>
+<button onclick="startExam('gapkhuc')">Đường gấp khúc</button>
+<button onclick="startExam('donvi')">Đổi đơn vị</button>
+
+<h3>3️⃣ Toán lời văn</h3>
+<button onclick="startExam('rutdonvi')">Rút về đơn vị</button>
+<button onclick="startExam('haibuoc')">Hai bước tính</button>
+<button onclick="startExam('hinhloivan')">Hình học lời văn</button>
+
+<h3>🎲 Đề tổng hợp</h3>
+<button onclick="startExam('mix')">Làm đề 20 câu tổng hợp</button>
+</div>
+
+<!-- EXAM -->
+<div id="exam" class="card" style="display:none">
+<button onclick="goMenu()">🏠 Menu</button>
+<h3>📝 Làm bài (20 câu)</h3>
+<div id="questions"></div>
+<button onclick="submitExam()">Nộp bài</button>
+<div id="result"></div>
+</div>
+
+</div>
+
+<script>
+
+let answers=[];
+let types=["so","congtru","nhanchia","bieuthuc","hinh","tron","gapkhuc","donvi","rutdonvi","haibuoc","hinhloivan"];
+
+function rand(max){return Math.floor(Math.random()*max)+1}
+function random5(){return rand(90000)+10000}
+
+function gen(type){
+
+if(type==="so"){
+let a=random5(),b=random5();
+return{q:`So sánh ${a} và ${b} (>,<,=)`,a:(a>b?">":(a<b?"<":"="))}
+}
+
+if(type==="congtru"){
+let a=random5(),b=rand(50000);
+return{q:`${a} - ${b} = ?`,a:a-b}
+}
+
+if(type==="nhanchia"){
+let a=rand(9999),b=rand(8)+1;
+if(Math.random()>0.5)
+return{q:`${a} × ${b} = ?`,a:a*b}
+else{
+let t=a*b+rand(b-1);
+let thuong=Math.floor(t/b);
+let du=t%b;
+return{q:`${t} ÷ ${b} = ? (ghi dạng: 5 dư 2)`,a:du===0?thuong:thuong+" dư "+du}
+}
+}
+
+if(type==="bieuthuc"){
+let a=rand(50),b=rand(30);
+return{q:`(${a} + ${b}) × 2 = ?`,a:(a+b)*2}
+}
+
+if(type==="hinh"){
+let d=rand(30),r=rand(20);
+return{q:`HCN dài ${d}m rộng ${r}m. Diện tích?`,a:d*r}
+}
+
+if(type==="tron"){
+let r=rand(10);
+return{q:`Hình tròn bán kính ${r}cm. Đường kính?`,a:r*2}
+}
+
+if(type==="gapkhuc"){
+let a=rand(10),b=rand(10),c=rand(10);
+return{q:`Đường gấp khúc gồm ${a}m, ${b}m, ${c}m. Tổng độ dài?`,a:a+b+c}
+}
+
+if(type==="donvi"){
+let m=rand(5);
+return{q:`${m} km = ? m`,a:m*1000}
+}
+
+
+if(type==="rutdonvi"){
+let tong=rand(100)*5;
+return{q:`5 quyển giá ${tong}đ. 1 quyển bao nhiêu?`,a:tong/5}
+}
+
+if(type==="haibuoc"){
+let a=rand(50),b=rand(40),c=rand(30);
+return{q:`Mua 3 món giá ${a}, ${b}, ${c}. Tổng tiền?`,a:a+b+c}
+}
+
+if(type==="hinhloivan"){
+let cv=rand(20)*4;
+return{q:`Chu vi HV ${cv}m. Tính diện tích?`,a:(cv/4)*(cv/4)}
+}
+
+}
+
+function startExam(type){
+answers=[];
+document.getElementById("menu").style.display="none";
+document.getElementById("exam").style.display="block";
+document.getElementById("questions").innerHTML="";
+document.getElementById("result").innerHTML="";
+
+for(let i=0;i<20;i++){
+let t=(type==="mix")?types[rand(types.length)-1]:type;
+let q=gen(t);
+answers.push(q.a);
+
+let div=document.createElement("div");
+div.innerHTML=(i+1)+". "+q.q+" <input id='q"+i+"'><br><br>";
+document.getElementById("questions").appendChild(div);
+}
+}
+
+function submitExam(){
+let score=0;
+for(let i=0;i<20;i++){
+let v=document.getElementById("q"+i).value.trim();
+if(v==answers[i]){
+score+=0.5;
+}else{
+document.getElementById("q"+i).classList.add("wrong");
+}
+}
+
+let result="<h3>Điểm: "+score+"/10</h3>";
+if(score>=9)result+="<div class='gold'>🏆 CÚP VÀNG - CHÚC MỪNG CON - CHIENMV</div>";
+document.getElementById("result").innerHTML=result;
+}
+
+function goMenu(){
+document.getElementById("menu").style.display="block";
+document.getElementById("exam").style.display="none";
+}
+
+</script>
+
+</body>
+</html>
